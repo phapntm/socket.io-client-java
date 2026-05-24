@@ -35,8 +35,11 @@ public class ExecutionTest extends Connection {
     }
 
     private void exec(String mainClass) throws InterruptedException, IOException {
-        Process process = Runtime.getRuntime().exec(String.format("mvn --quiet exec:java" +
-                " -Dexec.mainClass=%s -Dexec.classpathScope=test", mainClass), createEnv());
+        String mvnCommand = String.format("mvn --quiet exec:java -Dexec.mainClass=%s -Dexec.classpathScope=test", mainClass);
+        boolean isWindows = System.getProperty("os.name").toLowerCase().startsWith("win");
+        Process process = isWindows
+                ? Runtime.getRuntime().exec(new String[]{"cmd", "/c", mvnCommand}, createEnv())
+                : Runtime.getRuntime().exec(mvnCommand, createEnv());
         BufferedReader input = new BufferedReader(
                 new InputStreamReader(process.getInputStream()));
         String line;
